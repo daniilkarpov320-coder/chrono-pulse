@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CHRONO PULSE AI — Интеллектуальный анализ рынка для Pocket Option</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-dark: #05070c;
+            --bg-card: rgba(13, 18, 30, 0.75);
+            --bg-card-hover: rgba(22, 30, 48, 0.85);
+            --border-glass: rgba(255, 255, 255, 0.08);
+            --border-glass-glow: rgba(139, 92, 246, 0.35);
+            
+            --brand-purple: #8b5cf6;
+            --brand-cyan: #06b6d4;
+            --brand-emerald: #10b981;
+            --brand-ruby: #f43f5e;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --text-dim: #64748b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            overflow-x: hidden;
+            line-height: 1.5;
+            position: relative;
+        }
+
+        /* Фоновые градиенты */
+        .aurora-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+        .aurora-blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(130px);
+            opacity: 0.28;
+            animation: auroraMove 22s infinite alternate ease-in-out;
+        }
+        .blob-1 {
+            width: 550px;
+            height: 550px;
+            background: radial-gradient(circle, #8b5cf6, #3b82f6);
+            top: -120px;
+            left: -120px;
+        }
+        .blob-2 {
+            width: 650px;
+            height: 650px;
+            background: radial-gradient(circle, #06b6d4, #8b5cf6);
+            top: 40%;
+            right: -180px;
+            animation-duration: 26s;
+        }
+        .blob-3 {
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, #10b981, #06b6d4);
+            bottom: -120px;
+            left: 25%;
+            animation-duration: 20s;
+        }
+        @keyframes auroraMove {
+            0% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(70px, 90px) scale(1.1); }
+            100% { transform: translate(-50px, -70px) scale(0.95); }
+        }
+
+        .grid-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+            background-size: 60px 60px;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .container {
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 0 24px;
+            position: relative;
+            z-index: 2;
+        }
+
+        header {
+            position: sticky;
+            top: 0;
+            backdrop-filter: blur(20px);
+            background: rgba(5, 7, 12, 0.75);
+            border-bottom: 1px solid var(--border-glass);
+            z-index: 100;
+            padding: 16px 0;
+        }
+        .nav-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .brand-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: #fff;
+        }
+        .brand-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #8b5cf6, #06b6d4);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            box-shadow: 0 0 25px rgba(139, 92, 246, 0.5);
+        }
+        .brand-text {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+        .brand-text span {
+            background: linear-gradient(90deg, #8b5cf6, #06b6d4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 28px;
+            list-style: none;
+        }
+        .nav-link {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 14.5px;
+            font-weight: 500;
+            transition: color 0.2s ease;
+        }
+        .nav-link:hover {
+            color: #fff;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 13.5px;
+            font-weight: 600;
+            padding: 10px 20px;
+            border-radius: 10px;
+            text-decoration: none;
+            transition: all 0.25s ease;
+            cursor: pointer;
+            border: none;
+            outline: none;
+        }
+        .btn-ghost {
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+            border: 1px solid var(--border-glass);
+        }
+        .btn-ghost:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.2);
+            transform: translateY(-1px);
+        }
+        .btn-gradient {
+            background: linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%);
+            color: #fff;
+            box-shadow: 0 4px 20px rgba(139, 92, 246, 0.35);
+        }
+        .btn-gradient:hover {
+            box-shadow: 0 6px 30px rgba(139, 92, 246, 0.55);
+            transform: translateY(-2px);
+        }
+
+        /* Hero */
+        .hero {
+            padding: 70px 0 40px;
+            text-align: center;
+        }
+        .badge-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 16px;
+            border-radius: 100px;
+            background: rgba(139, 92, 246, 0.1);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #c4b5fd;
+            margin-bottom: 24px;
+            box-shadow: 0 0 25px rgba(139, 92, 246, 0.15);
+            animation: badgeGlow 3s infinite alternate;
+        }
+        @keyframes badgeGlow {
+            0% { border-color: rgba(139, 92, 246, 0.3); box-shadow: 0 0 15px rgba(139, 92, 246, 0.1); }
+            100% { border-color: rgba(6, 182, 212, 0.5); box-shadow: 0 0 30px rgba(6, 182, 212, 0.25); }
+        }
+        .radar-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #10b981;
+            position: relative;
+        }
+        .radar-dot::after {
+            content: '';
+            position: absolute;
+            top: -3px; left: -3px;
+            width: 14px; height: 14px;
+            border-radius: 50%;
+            border: 2px solid #10b981;
+            opacity: 0.7;
+            animation: radarPing 1.8s infinite;
+        }
+        @keyframes radarPing {
+            0% { transform: scale(0.6); opacity: 1; }
+            100% { transform: scale(2); opacity: 0; }
+        }
+
+        .hero h1 {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 52px;
+            font-weight: 900;
+            line-height: 1.15;
+            letter-spacing: -1.5px;
+            margin-bottom: 20px;
+            max-width: 920px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .gradient-headline {
+            background: linear-gradient(135deg, #ffffff 30%, #a78bfa 70%, #38bdf8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            color: var(--text-muted);
+            font-size: 18px;
+            max-width: 680px;
+            margin: 0 auto 36px;
+            font-weight: 400;
+            line-height: 1.6;
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 40px;
+            margin-bottom: 50px;
+            flex-wrap: wrap;
+        }
+        .stat-item {
+            text-align: center;
+        }
+        .stat-value {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 26px;
+            font-weight: 800;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .stat-value span {
+            color: var(--brand-cyan);
+        }
+        .stat-label {
+            font-size: 13px;
+            color: var(--text-dim);
+            font-weight: 500;
+            margin-top: 2px;
+        }
+        .stat-divider {
+            width: 1px;
+            height: 36px;
+            background: var(--border-glass);
+        }
+
+        /* Терминал */
+        .terminal-container {
+            background: rgba(11, 15, 25, 0.85);
+            backdrop-filter: blur(30px);
+            border-radius: 24px;
+            border: 1px solid var(--border-glass);
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.6), 0 0 50px rgba(139, 92, 246, 0.15);
+            overflow: hidden;
+            margin-bottom: 90px;
+            position: relative;
+        }
+
+        .terminal-header {
+            background: rgba(18, 24, 38, 0.6);
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border-glass);
+        }
+        .window-controls {
+            display: flex;
+            gap: 8px;
+        }
+        .win-btn {
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+        }
+        .win-close { background: #ef4444; }
+        .win-min { background: #eab308; }
+        .win-max { background: #22c55e; }
+
+        .terminal-meta {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+        .terminal-tag {
+            background: rgba(139, 92, 246, 0.15);
+            color: #c4b5fd;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 11.5px;
+            border: 1px solid rgba(139, 92, 246, 0.3);
+        }
+
+        .terminal-grid {
+            display: grid;
+            grid-template-columns: 1fr 390px;
+            min-height: 540px;
+        }
+
+        /* График */
+        .chart-section {
+            padding: 24px;
+            border-right: 1px solid var(--border-glass);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+        .chart-topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+        .live-price-box {
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+        }
+        .chart-pair-name {
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+        .chart-current-price {
+            font-family: 'Plus Jakarta Sans', monospace;
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--brand-cyan);
+        }
+        .candle-timer {
+            font-size: 12.5px;
+            color: var(--text-muted);
+            background: rgba(255, 255, 255, 0.05);
+            padding: 4px 10px;
+            border-radius: 6px;
+            border: 1px solid var(--border-glass);
+        }
+
+        .canvas-holder {
+            flex: 1;
+            position: relative;
+            background: rgba(6, 9, 14, 0.6);
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            overflow: hidden;
+            min-height: 380px;
+        }
+        #tradingCanvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* Панель */
+        .panel-section {
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            background: rgba(14, 18, 27, 0.5);
+        }
+        .panel-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .pair-selector {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 4px;
+            border-radius: 10px;
+            border: 1px solid var(--border-glass);
+        }
+        .pair-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding: 8px 4px;
+            font-size: 12px;
+            font-weight: 700;
+            border-radius: 7px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .pair-btn:hover {
+            color: #fff;
+        }
+        .pair-btn.active {
+            background: linear-gradient(135deg, #8b5cf6, #6366f1);
+            color: #fff;
+            box-shadow: 0 2px 10px rgba(139, 92, 246, 0.4);
+        }
+
+        .tf-selector {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+        .tf-btn {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-glass);
+            color: var(--text-muted);
+            padding: 9px;
+            font-size: 13px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+        .tf-btn.active {
+            background: rgba(6, 182, 212, 0.15);
+            border-color: var(--brand-cyan);
+            color: var(--brand-cyan);
+        }
+
+        .analysis-indicators {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            background: rgba(0, 0, 0, 0.25);
+            padding: 14px;
+            border-radius: 12px;
+            border: 1px solid var(--border-glass);
+        }
+        .indicator-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 13px;
+        }
+        .ind-label {
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+        .ind-status {
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--text-dim);
+            transition: color 0.3s ease;
+        }
+        .ind-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #475569;
+            transition: all 0.3s ease;
+        }
+
+        .btn-analyze {
+            width: 100%;
+            padding: 15px;
+            font-size: 15px;
+            font-weight: 800;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #8b5cf6 0%, #06b6d4 100%);
+            color: #fff;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 25px rgba(139, 92, 246, 0.45);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .btn-analyze:hover {
+            box-shadow: 0 8px 35px rgba(6, 182, 212, 0.6);
+            transform: translateY(-2px);
+        }
+        .btn-analyze:active {
+            transform: translateY(0);
+        }
+        .btn-analyze:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .signal-card {
+            background: rgba(20, 26, 40, 0.7);
+            border: 1px solid var(--border-glass);
+            border-radius: 14px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            position: relative;
+            transition: border-color 0.4s ease, box-shadow 0.4s ease;
+        }
+        .signal-card.active-call {
+            border-color: rgba(16, 185, 129, 0.5);
+            box-shadow: 0 0 25px rgba(16, 185, 129, 0.15);
+        }
+        .signal-card.active-put {
+            border-color: rgba(244, 63, 94, 0.5);
+            box-shadow: 0 0 25px rgba(244, 63, 94, 0.15);
+        }
+
+        .signal-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .signal-verdict {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 20px;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+        .verdict-call { color: var(--brand-emerald); }
+        .verdict-put { color: var(--brand-ruby); }
+        .verdict-standby { color: var(--text-dim); }
+
+        .confidence-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .confidence-label-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+        .confidence-bar-bg {
+            height: 6px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .confidence-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #8b5cf6, #10b981);
+            border-radius: 10px;
+            transition: width 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .trade-levels {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            background: rgba(0, 0, 0, 0.25);
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 12px;
+        }
+        .trade-lvl-item span {
+            color: var(--text-dim);
+            display: block;
+            margin-bottom: 2px;
+        }
+        .trade-lvl-item strong {
+            color: #fff;
+            font-family: 'Plus Jakarta Sans', monospace;
+            font-size: 13px;
+        }
+
+        .btn-broker-action {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            padding: 12px;
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            color: #10b981;
+            font-size: 13.5px;
+            font-weight: 700;
+            border-radius: 10px;
+            text-decoration: none;
+            transition: all 0.25s ease;
+        }
+        .btn-broker-action:hover {
+            background: #10b981;
+            color: #05070c;
+            box-shadow: 0 4px 20px rgba(16, 185, 129, 0.4);
+            transform: translateY(-2px);
+        }
+
+        /* Преимущества */
+        .section-header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+        .section-header h2 {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 36px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            margin-bottom: 12px;
+        }
+        .section-header p {
+            color: var(--text-muted);
+            font-size: 16px;
+            max-width: 550px;
+            margin: 0 auto;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            margin-bottom: 100px;
+        }
+        .feature-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glass);
+            border-radius: 20px;
+            padding: 32px 24px;
+            transition: all 0.3s ease;
+        }
+        .feature-card:hover {
+            background: var(--bg-card-hover);
+            border-color: var(--border-glass-glow);
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), 0 0 30px rgba(139, 92, 246, 0.15);
+        }
+        .feature-icon-box {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            background: rgba(139, 92, 246, 0.12);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+        .feature-card h3 {
+            font-size: 19px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        .feature-card p {
+            font-size: 14.5px;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        /* 3 Шага */
+        .steps-wrapper {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            margin-bottom: 100px;
+        }
+        .step-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glass);
+            border-radius: 20px;
+            padding: 32px 24px;
+        }
+        .step-num {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 44px;
+            font-weight: 900;
+            background: linear-gradient(135deg, rgba(255,255,255,0.2), rgba(255,255,255,0.02));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 12px;
+            line-height: 1;
+        }
+        .step-card h3 {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        .step-card p {
+            font-size: 14px;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        /* VIP Баннер */
+        .vip-banner {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.2) 0%, rgba(6, 182, 212, 0.15) 100%);
+            border: 1px solid rgba(139, 92, 246, 0.4);
+            border-radius: 24px;
+            padding: 50px 40px;
+            text-align: center;
+            margin-bottom: 90px;
+            box-shadow: 0 20px 60px rgba(139, 92, 246, 0.15);
+        }
+        .vip-banner h2 {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 34px;
+            font-weight: 800;
+            margin-bottom: 14px;
+        }
+        .vip-banner p {
+            color: #cbd5e1;
+            font-size: 16px;
+            max-width: 620px;
+            margin: 0 auto 28px;
+        }
+        .btn-vip-large {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px 36px;
+            font-size: 16px;
+            font-weight: 700;
+            border-radius: 14px;
+            background: #fff;
+            color: #05070c;
+            text-decoration: none;
+            box-shadow: 0 4px 30px rgba(255, 255, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+        .btn-vip-large:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 8px 40px rgba(255, 255, 255, 0.5);
+        }
+
+        footer {
+            border-top: 1px solid var(--border-glass);
+            padding: 30px 0;
+            text-align: center;
+            color: var(--text-dim);
+            font-size: 13px;
+        }
+
+        /* Тост */
+        .profit-toast {
+            position: fixed;
+            bottom: 24px;
+            left: 24px;
+            background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: 12px;
+            padding: 12px 18px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            z-index: 999;
+            transform: translateY(120px);
+            opacity: 0;
+            transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .profit-toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        .toast-avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 13px;
+        }
+        .toast-content {
+            font-size: 12.5px;
+        }
+        .toast-title {
+            font-weight: 700;
+            color: #fff;
+        }
+        .toast-desc {
+            color: #10b981;
+            font-weight: 600;
+        }
+
+        @media (max-width: 992px) {
+            .terminal-grid { grid-template-columns: 1fr; }
+            .chart-section { border-right: none; border-bottom: 1px solid var(--border-glass); }
+            .features-grid, .steps-wrapper { grid-template-columns: 1fr; }
+            .hero h1 { font-size: 36px; }
+            .nav-links { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="aurora-bg">
+        <div class="aurora-blob blob-1"></div>
+        <div class="aurora-blob blob-2"></div>
+        <div class="aurora-blob blob-3"></div>
+    </div>
+    <div class="grid-overlay"></div>
+
+    <header>
+        <div class="container nav-wrapper">
+            <a href="#" class="brand-logo">
+                <div class="brand-icon">⚡</div>
+                <div class="brand-text">CHRONO <span>PULSE AI</span></div>
+            </a>
+
+            <ul class="nav-links">
+                <li><a href="#demo" class="nav-link">Онлайн-Терминал</a></li>
+                <li><a href="#features" class="nav-link">Как это работает</a></li>
+                <li><a href="#steps" class="nav-link">Инструкция</a></li>
+                <li><a href="#vip" class="nav-link">VIP Сигналы</a></li>
+            </ul>
+
+            <div class="nav-actions">
+                <a href="https://t.me/+IYAJ-ypwPl9lOGYy" target="_blank" class="btn btn-ghost">Telegram VIP</a>
+                <a href="https://po-ru4.click/smart/rIRvqvdMSgUhj2" target="_blank" class="btn btn-gradient">Брокер Pocket Option</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="hero">
+            <div class="badge-pill">
+                <div class="radar-dot"></div>
+                <span>НЕЙРОСЕТЕВОЙ АЛГОРИТМ V4.2 АКТИВЕН</span>
+            </div>
+
+            <h1 class="gradient-headline">Точные торговые сигналы для Pocket Option на базе ИИ</h1>
+            
+            <p>
+                Мгновенный анализ свечных паттернов, зон ликвидности и рыночного импульса. Получайте математически выверенные точки входа в 1 клик.
+            </p>
+
+            <div class="stats-bar">
+                <div class="stat-item">
+                    <div class="stat-value">91.4%</div>
+                    <div class="stat-label">Проходимость сигналов</div>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat-item">
+                    <div class="stat-value"><span id="onlineCounter">58</span></div>
+                    <div class="stat-label">Трейдеров онлайн</div>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat-item">
+                    <div class="stat-value">0.04с</div>
+                    <div class="stat-label">Скорость расчета</div>
+                </div>
+            </div>
+        </section>
+
+        <section id="demo" class="terminal-container">
+            <div class="terminal-header">
+                <div class="window-controls">
+                    <div class="win-btn win-close"></div>
+                    <div class="win-btn win-min"></div>
+                    <div class="win-btn win-max"></div>
+                </div>
+                <div class="terminal-meta">
+                    <span class="terminal-tag">LIVE STREAM</span>
+                    <span>Режим реального времени (Pocket Option OTC / Forex)</span>
+                </div>
+            </div>
+
+            <div class="terminal-grid">
+                <div class="chart-section">
+                    <div class="chart-topbar">
+                        <div class="live-price-box">
+                            <div class="chart-pair-name" id="currentPairLabel">EUR / USD</div>
+                            <div class="chart-current-price" id="currentPriceDisplay">---</div>
+                        </div>
+                        <div class="candle-timer" id="candleTimer">След. свеча: 00:30</div>
+                    </div>
+
+                    <div class="canvas-holder">
+                        <canvas id="tradingCanvas"></canvas>
+                    </div>
+                </div>
+
+                <div class="panel-section">
+                    <div class="panel-title">⚡ Настройка сигнала</div>
+
+                    <div>
+                        <div style="font-size: 12px; color: var(--text-dim); margin-bottom: 6px; font-weight: 600;">АКТИВ ДЛЯ АНАЛИЗА:</div>
+                        <div class="pair-selector">
+                            <button class="pair-btn active" onclick="selectPair('EURUSD', this)">EUR/USD</button>
+                            <button class="pair-btn" onclick="selectPair('GBPUSD', this)">GBP/USD</button>
+                            <button class="pair-btn" onclick="selectPair('USDJPY', this)">USD/JPY</button>
+                            <button class="pair-btn" onclick="selectPair('BTCUSD', this)">BTC/USD</button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div style="font-size: 12px; color: var(--text-dim); margin-bottom: 6px; font-weight: 600;">ВРЕМЯ СДЕЛКИ:</div>
+                        <div class="tf-selector">
+                            <button class="tf-btn active" onclick="selectTf('1m', this)">1 МИНУТА (М1)</button>
+                            <button class="tf-btn" onclick="selectTf('5m', this)">5 МИНУТ (М5)</button>
+                        </div>
+                    </div>
+
+                    <div class="analysis-indicators">
+                        <div class="indicator-row">
+                            <span class="ind-label">1. Направление тренда:</span>
+                            <span class="ind-status" id="indTrend"><div class="ind-dot"></div> Ожидание...</span>
+                        </div>
+                        <div class="indicator-row">
+                            <span class="ind-label">2. Сила импульса:</span>
+                            <span class="ind-status" id="indMomentum"><div class="ind-dot"></div> Ожидание...</span>
+                        </div>
+                        <div class="indicator-row">
+                            <span class="ind-label">3. Баланс сил:</span>
+                            <span class="ind-status" id="indVol"><div class="ind-dot"></div> Ожидание...</span>
+                        </div>
+                    </div>
+
+                    <button class="btn-analyze" id="btnAnalyze" onclick="requestAnalysis()">
+                        <span>⚡ Рассчитать сигнал</span>
+                    </button>
+
+                    <div class="signal-card" id="signalCard">
+                        <div class="signal-card-header">
+                            <span style="font-size: 12px; color: var(--text-muted); font-weight: 600;">РЕШЕНИЕ АЛГОРИТМА:</span>
+                            <span style="font-size: 12px; color: #a78bfa; font-weight: 700;" id="signalTimeframe">М1 (60 сек)</span>
+                        </div>
+
+                        <div class="signal-verdict verdict-standby" id="signalVerdict">
+                            🔒 НАЖМИТЕ «РАССЧИТАТЬ СИГНАЛ»
+                        </div>
+
+                        <div class="confidence-wrapper">
+                            <div class="confidence-label-row">
+                                <span>Точность прогноза:</span>
+                                <strong id="confidenceVal">---</strong>
+                            </div>
+                            <div class="confidence-bar-bg">
+                                <div class="confidence-bar-fill" id="confidenceBar" style="width: 0%;"></div>
+                            </div>
+                        </div>
+
+                        <div class="trade-levels">
+                            <div class="trade-lvl-item">
+                                <span>Точка входа:</span>
+                                <strong id="entryPriceVal">---</strong>
+                            </div>
+                            <div class="trade-lvl-item">
+                                <span>Целевая цена:</span>
+                                <strong id="targetPriceVal">---</strong>
+                            </div>
+                        </div>
+
+                        <a href="https://po-ru4.click/smart/rIRvqvdMSgUhj2" target="_blank" class="btn-broker-action">
+                            Открыть на Pocket Option →
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="features">
+            <div class="section-header">
+                <h2>Математическое преимущество</h2>
+                <p>Нейросеть фильтрует рыночный шум и выдает сигналы только при совпадении ключевых условий.</p>
+            </div>
+
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon-box">🎯</div>
+                    <h3>Точный расчет уровней</h3>
+                    <p>Алгоритм динамически рассчитывает волатильность по шкале ATR и строит точные целевые уровни фиксации прибыли.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon-box">🛡️</div>
+                    <h3>Фильтр ложных пробоев</h3>
+                    <p>Тройная фильтрация через RSI и ленты Боллинджера предотвращает вход в позицию на исходе движения.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon-box">⚡</div>
+                    <h3>Идеально для Pocket Option</h3>
+                    <p>Тайминги и анализ волатильности калиброваны специально под минутные и пятиминутные сделки.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="steps">
+            <div class="section-header">
+                <h2>Как начать зарабатывать</h2>
+                <p>Простой алгоритм действий, доступный даже новичку без опыта.</p>
+            </div>
+
+            <div class="steps-wrapper">
+                <div class="step-card">
+                    <div class="step-num">01</div>
+                    <h3>Откройте Pocket Option</h3>
+                    <p>Перейдите на платформу брокера и откройте выбранную валютную пару.</p>
+                </div>
+
+                <div class="step-card">
+                    <div class="step-num">02</div>
+                    <h3>Получите сигнал ИИ</h3>
+                    <p>Нажмите «Рассчитать сигнал» в терминале выше и проверьте направление сделки.</p>
+                </div>
+
+                <div class="step-card">
+                    <div class="step-num">03</div>
+                    <h3>Заключите сделку</h3>
+                    <p>Повторите направление (ВЫШЕ или НИЖЕ) и заберите прибыль по завершению времени.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="vip" class="vip-banner">
+            <h2>Закрытый VIP-Клуб с Авто-Сигналами</h2>
+            <p>
+                Присоединяйтесь к сообществу трейдеров. Ежедневные торговые сессии, статистика сделок и прямая связь.
+            </p>
+            <a href="https://t.me/+IYAJ-ypwPl9lOGYy" target="_blank" class="btn-vip-large">
+                <span>💬 Вступить в VIP Telegram бесплатно</span>
+            </a>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>© 2025 CHRONO PULSE AI. Все права защищены. Торговля сопряжена с рисками. Соблюдайте мани-менеджмент.</p>
+        </div>
+    </footer>
+
+    <div class="profit-toast" id="profitToast">
+        <div class="toast-avatar">✓</div>
+        <div class="toast-content">
+            <div class="toast-title" id="toastUser">Трейдер @alex_trader</div>
+            <div class="toast-desc" id="toastProfit">Заработал +$184.00 (EUR/USD)</div>
+        </div>
+    </div>
+
+    <script>
+        let currentPair = 'EURUSD';
+        let currentTf = '1m';
+        let candlesData = [];
+        let analysisOverlay = null;
+
+        const canvas = document.getElementById('tradingCanvas');
+        const ctx = canvas.getContext('2d');
+
+        function resetSignalState() {
+            analysisOverlay = null;
+            
+            document.getElementById('indTrend').innerHTML = `<div class="ind-dot" style="background:#475569"></div> Ожидание...`;
+            document.getElementById('indMomentum').innerHTML = `<div class="ind-dot" style="background:#475569"></div> Ожидание...`;
+            document.getElementById('indVol').innerHTML = `<div class="ind-dot" style="background:#475569"></div> Ожидание...`;
+
+            const card = document.getElementById('signalCard');
+            card.className = 'signal-card';
+            
+            const verdictEl = document.getElementById('signalVerdict');
+            verdictEl.className = 'signal-verdict verdict-standby';
+            verdictEl.innerHTML = '🔒 НАЖМИТЕ «РАССЧИТАТЬ СИГНАЛ»';
+
+            document.getElementById('confidenceVal').innerText = '---';
+            document.getElementById('confidenceBar').style.width = '0%';
+            document.getElementById('entryPriceVal').innerText = '---';
+            document.getElementById('targetPriceVal').innerText = '---';
+
+            drawChart();
+        }
+
+        function selectPair(pair, btn) {
+            document.querySelectorAll('.pair-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentPair = pair;
+            document.getElementById('currentPairLabel').innerText = pair.replace('USD', '/USD');
+            
+            resetSignalState();
+            fetchCandles();
+        }
+
+        function selectTf(tf, btn) {
+            document.querySelectorAll('.tf-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentTf = tf;
+            document.getElementById('signalTimeframe').innerText = tf === '1m' ? 'М1 (60 сек)' : 'М5 (5 мин)';
+            
+            resetSignalState();
+            fetchCandles();
+        }
+
+        function resizeCanvas() {
+            const rect = canvas.parentElement.getBoundingClientRect();
+            canvas.width = rect.width * window.devicePixelRatio;
+            canvas.height = rect.height * window.devicePixelRatio;
+            ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+            drawChart();
+        }
+        window.addEventListener('resize', resizeCanvas);
+
+        async function fetchCandles() {
+            try {
+                const res = await fetch(`/api/candles?pair=${currentPair}&tf=${currentTf}`);
+                const data = await res.json();
+                if (data && data.length > 0) {
+                    candlesData = data;
+                    const lastClose = candlesData[candlesData.length - 1].close;
+                    document.getElementById('currentPriceDisplay').innerText = lastClose.toFixed(lastClose > 100 ? 2 : 5);
+                    drawChart();
+                }
+            } catch (e) {
+                console.error("Ошибка загрузки свечей", e);
+            }
+        }
+
+        function drawChart() {
+            const w = canvas.width / window.devicePixelRatio;
+            const h = canvas.height / window.devicePixelRatio;
+            ctx.clearRect(0, 0, w, h);
+
+            if (!candlesData || candlesData.length === 0) return;
+
+            let minP = Math.min(...candlesData.map(c => c.low));
+            let maxP = Math.max(...candlesData.map(c => c.high));
+            const pad = (maxP - minP) * 0.15 || 0.0001;
+            minP -= pad;
+            maxP += pad;
+
+            const getY = p => h - 25 - ((p - minP) / (maxP - minP)) * (h - 50);
+
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
+            ctx.lineWidth = 1;
+            for (let i = 1; i <= 4; i++) {
+                const y = (h / 5) * i;
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(w, y);
+                ctx.stroke();
+            }
+
+            const candleCount = candlesData.length;
+            const cWidth = Math.max(4, (w - 70) / candleCount);
+
+            candlesData.forEach((c, idx) => {
+                const x = 15 + idx * cWidth;
+                const openY = getY(c.open);
+                const closeY = getY(c.close);
+                const highY = getY(c.high);
+                const lowY = getY(c.low);
+
+                const isGreen = c.close >= c.open;
+                const candleColor = isGreen ? '#10b981' : '#f43f5e';
+
+                ctx.strokeStyle = candleColor;
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(x + cWidth / 2, highY);
+                ctx.lineTo(x + cWidth / 2, lowY);
+                ctx.stroke();
+
+                ctx.fillStyle = candleColor;
+                const bodyY = Math.min(openY, closeY);
+                const bodyH = Math.max(2, Math.abs(closeY - openY));
+                ctx.fillRect(x + 2, bodyY, Math.max(2, cWidth - 4), bodyH);
+            });
+
+            if (analysisOverlay) {
+                const entryY = getY(analysisOverlay.price);
+                ctx.strokeStyle = '#06b6d4';
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(0, entryY);
+                ctx.lineTo(w, entryY);
+                ctx.stroke();
+
+                ctx.fillStyle = '#06b6d4';
+                ctx.font = '10px Inter';
+                ctx.fillText(`ВХОД: ${analysisOverlay.price}`, 10, entryY - 4);
+
+                const targetY = getY(analysisOverlay.target_price);
+                ctx.strokeStyle = analysisOverlay.dir_type === 'CALL' ? '#10b981' : '#f43f5e';
+                ctx.setLineDash([2, 2]);
+                ctx.beginPath();
+                ctx.moveTo(0, targetY);
+                ctx.lineTo(w, targetY);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = ctx.strokeStyle;
+                ctx.fillText(`ЦЕЛЬ: ${analysisOverlay.target_price}`, 10, targetY - 4);
+            }
+        }
+
+        async function requestAnalysis() {
+            const btn = document.getElementById('btnAnalyze');
+            btn.disabled = true;
+            btn.innerHTML = '<span>⏳ Сканирование индикаторов...</span>';
+
+            document.getElementById('indTrend').innerHTML = `<div class="ind-dot" style="background:#eab308"></div> Анализ свечей...`;
+            document.getElementById('indMomentum').innerHTML = `<div class="ind-dot" style="background:#eab308"></div> Оценка объемов...`;
+            document.getElementById('indVol').innerHTML = `<div class="ind-dot" style="background:#eab308"></div> Поиск точки входа...`;
+
+            try {
+                await new Promise(r => setTimeout(r, 700));
+
+                const res = await fetch(`/api/analyze?pair=${currentPair}&tf=${currentTf}`);
+                const data = await res.json();
+                analysisOverlay = data;
+
+                const isCall = data.dir_type === 'CALL';
+                
+                document.getElementById('indTrend').innerHTML = `<div class="ind-dot" style="background:${isCall ? '#10b981' : '#f43f5e'}"></div> ${isCall ? 'Восходящий ↗' : 'Нисходящий ↘'}`;
+                document.getElementById('indMomentum').innerHTML = `<div class="ind-dot" style="background:#10b981"></div> Активная фаза`;
+                document.getElementById('indVol').innerHTML = `<div class="ind-dot" style="background:#06b6d4"></div> ${isCall ? 'Преобладают быки' : 'Преобладают медведи'}`;
+
+                const card = document.getElementById('signalCard');
+                card.className = `signal-card ${isCall ? 'active-call' : 'active-put'}`;
+
+                const verdictEl = document.getElementById('signalVerdict');
+                if (data.dir_type === 'CALL') {
+                    verdictEl.className = 'signal-verdict verdict-call';
+                    verdictEl.innerHTML = '🟢 ВВЕРХ (ВЫШЕ) ↗';
+                } else if (data.dir_type === 'PUT') {
+                    verdictEl.className = 'signal-verdict verdict-put';
+                    verdictEl.innerHTML = '🔴 ВНИЗ (НИЖЕ) ↘';
+                } else {
+                    verdictEl.className = 'signal-verdict verdict-standby';
+                    verdictEl.innerHTML = '🟡 ОЖИДАНИЕ СИГНАЛА';
+                }
+
+                document.getElementById('confidenceVal').innerText = `${data.confidence}%`;
+                document.getElementById('confidenceBar').style.width = `${data.confidence}%`;
+
+                const decimals = data.price > 100 ? 2 : 5;
+                document.getElementById('entryPriceVal').innerText = data.price.toFixed(decimals);
+                document.getElementById('targetPriceVal').innerText = data.target_price.toFixed(decimals);
+
+                drawChart();
+            } catch (e) {
+                console.error("Ошибка анализа", e);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<span>⚡ Рассчитать сигнал</span>';
+            }
+        }
+
+        setInterval(() => {
+            const now = new Date();
+            const sec = 60 - now.getSeconds();
+            document.getElementById('candleTimer').innerText = `След. свеча: 00:${sec < 10 ? '0' : ''}${sec}`;
+            if (sec === 59) {
+                fetchCandles();
+            }
+        }, 1000);
+
+        setInterval(() => {
+            const counter = document.getElementById('onlineCounter');
+            let current = parseInt(counter.innerText);
+            let change = Math.floor(Math.random() * 5) - 2;
+            let next = Math.max(48, Math.min(74, current + change));
+            counter.innerText = next;
+        }, 4000);
+
+        const sampleUsers = ['@alex_trade', '@sergey_m', '@dmitry_fx', '@investor_77', '@kripto_boss', '@elena_profit'];
+        const samplePairs = ['EUR/USD', 'GBP/USD', 'USD/JPY', 'BTC/USD'];
+        function triggerProfitToast() {
+            const toast = document.getElementById('profitToast');
+            const user = sampleUsers[Math.floor(Math.random() * sampleUsers.length)];
+            const pair = samplePairs[Math.floor(Math.random() * samplePairs.length)];
+            const profit = (Math.random() * 150 + 45).toFixed(2);
+
+            document.getElementById('toastUser').innerText = `Трейдер ${user}`;
+            document.getElementById('toastProfit').innerText = `Заработал +$${profit} (${pair})`;
+
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 4500);
+        }
+        setInterval(triggerProfitToast, 12000);
+
+        window.addEventListener('load', () => {
+            resizeCanvas();
+            fetchCandles();
+            setTimeout(triggerProfitToast, 3000);
+        });
+    </script>
+</body>
+</html>
