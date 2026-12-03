@@ -1,6 +1,94 @@
 <!DOCTYPE html>
 <html lang="ru">
-<head>
+<head>     <!-- ЭМУЛЯЦИЯ СЕРВЕРА (ВМЕСТО PYTHON) -->
+    <script>
+    (function() {
+        const BASE_PRICES = {
+            'EURUSD': 1.08640,
+            'GBPUSD': 1.29420,
+            'USDJPY': 153.250,
+            'BTCUSD': 96420.0
+        };
+
+        function generateCandles(pair) {
+            const base = BASE_PRICES[pair] || 1.08640;
+            const candles = [];
+            let current_price = base;
+            const now = new Date();
+            const isJPY = pair.includes('JPY');
+            const isBTC = pair.includes('BTC');
+            const decimals = (isBTC || isJPY) ? (isJPY ? 2 : 1) : 5;
+            const step = (!isJPY && !isBTC) ? 0.00025 : (isJPY ? 0.05 : 45.0);
+
+            for (let i = 40; i >= 0; i--) {
+                const delta = (Math.random() - 0.49) * step;
+                const c_open = current_price;
+                const c_close = c_open + delta;
+                const c_high = Math.max(c_open, c_close) + Math.random() * (step * 0.7);
+                const c_low = Math.min(c_open, c_close) - Math.random() * (step * 0.7);
+
+                const c_time_date = new Date(now.getTime() - i * 60000);
+                const hh = String(c_time_date.getHours()).padStart(2, '0');
+                const mm = String(c_time_date.getMinutes()).padStart(2, '0');
+
+                candles.push({
+                    'open': Number(c_open.toFixed(decimals)),
+                    'high': Number(c_high.toFixed(decimals)),
+                    'low': Number(c_low.toFixed(decimals)),
+                    'close': Number(c_close.toFixed(decimals)),
+                    'time': `${hh}:${mm}`
+                });
+                current_price = c_close;
+            }
+            return candles;
+        }
+
+        function generateAnalyze(pair, tf) {
+            const base = BASE_PRICES[pair] || 1.08640;
+            const direction = Math.random() > 0.5 ? 'CALL' : 'PUT';
+            const confidence = Math.floor(Math.random() * (96 - 84 + 1)) + 84;
+            const isJPY = pair.includes('JPY');
+            const isBTC = pair.includes('BTC');
+            const spread = (!isJPY && !isBTC) ? 0.00035 : (isJPY ? 0.08 : 85.0);
+            const target_offset = direction === 'CALL' ? spread : -spread;
+            const current_entry = base + (Math.random() - 0.5) * spread;
+            const target_price = current_entry + target_offset;
+            const decimals = (isJPY || isBTC) ? 2 : 5;
+
+            return {
+                'pair': pair,
+                'timeframe': tf,
+                'dir_type': direction,
+                'confidence': confidence,
+                'price': Number(current_entry.toFixed(decimals)),
+                'target_price': Number(target_price.toFixed(decimals))
+            };
+        }
+
+        const originalFetch = window.fetch;
+        window.fetch = async function(resource, init) {
+            const urlStr = typeof resource === 'string' ? resource : (resource?.url || '');
+            if (urlStr.includes('/api/candles')) {
+                const url = new URL(urlStr, window.location.origin);
+                const pair = url.searchParams.get('pair') || 'EURUSD';
+                return new Response(JSON.stringify(generateCandles(pair)), {
+                    status: 200,
+                    headers: { 'Content-Type': 'application/json' }
+                });
+            }
+            if (urlStr.includes('/api/analyze')) {
+                const url = new URL(urlStr, window.location.origin);
+                const pair = url.searchParams.get('pair') || 'EURUSD';
+                const tf = url.searchParams.get('tf') || '1m';
+                return new Response(JSON.stringify(generateAnalyze(pair, tf)), {
+                    status: 200,
+                    headers: { 'Content-Type': 'application/json' }
+                });
+            }
+            return originalFetch.apply(this, arguments);
+        };
+    })();
+    </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CHRONO PULSE AI — Интеллектуальный анализ рынка для Pocket Option</title>
